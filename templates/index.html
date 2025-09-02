@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube MP4 Downloader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes gradient-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .bg-animated {
+            background: linear-gradient(270deg, #1f2937, #374151);
+            background-size: 400% 400%;
+            animation: gradient-bg 15s ease infinite;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-animated text-gray-100 min-h-screen flex flex-col">
+    <header class="fixed top-0 left-0 w-full bg-gray-800 bg-opacity-90 shadow-md z-10">
+        <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">YouTube MP4 Downloader</h1>
+            <nav>
+                <ul class="flex space-x-6">
+                    <li><a href="#home" class="text-lg hover:text-blue-400 transition-colors">Home</a></li>
+                    <li><a href="#about" class="text-lg hover:text-blue-400 transition-colors">About</a></li>
+                    <li><a href="#contact" class="text-lg hover:text-blue-400 transition-colors">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home" class="pt-28 pb-16 text-center">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="text-5xl font-bold mb-6">Welcome to YouTube MP4 Downloader</h2>
+            <p class="text-xl mb-8">
+                Easily download YouTube videos or entire playlists in MP4 format with just a few clicks. Choose your preferred quality and get started with our user-friendly interface.
+            </p>
+        </div>
+    </section>
+
+    <main id="main-content" class="flex-grow max-w-5xl mx-auto px-6 py-16 " style="width: 80%;">
+        <form id="url-form" class="mb-12">
+            <div class="flex justify-center space-x-6 mb-6">
+                <label class="flex items-center text-lg">
+                    <input type="radio" name="type" value="video" checked class="mr-2 w-5 h-5">
+                    <span>Single Video</span>
+                </label>
+                <label class="flex items-center text-lg">
+                    <input type="radio" name="type" value="playlist" class="mr-2 w-5 h-5">
+                    <span>Playlist</span>
+                </label>
+            </div>
+            <div class="flex justify-center space-x-3">
+                <input type="text" name="url" placeholder="Enter YouTube URL" required class="w-96 p-3 rounded-lg bg-gray-700 border border-gray-600 text-gray-100 focus:outline-none focus:border-blue-500 transition-colors text-lg">
+                <button type="button" onclick="fetchInfo()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors text-lg">
+                    Fetch Info
+                </button>
+            </div>
+        </form>
+        <div id="info" class="fade-in bg-gray-800 p-8 rounded-lg shadow-lg hidden">
+            <h2 class="text-3xl font-semibold mb-6">Video Information</h2>
+            <img id="thumbnail" class="w-48 h-36 rounded-lg mx-auto mb-6 border border-gray-600" src="" alt="Thumbnail">
+            <p id="title" class="mb-6 text-lg"></p>
+            <select id="resolution" class="p-3 rounded-lg bg-gray-700 border border-gray-600 text-gray-100 mb-6 text-lg w-full max-w-xs mx-auto block">
+                <option value="best">High 720p</option>
+                <option value="best">Medium 480p Quality</option>
+                <option value="worst">Low 360p Quality</option>
+            </select>
+            <button onclick="downloadVideo()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors text-lg">
+                Download
+            </button>
+        </div>
+        <div id="playlist-info" class="fade-in bg-gray-800 p-8 rounded-lg shadow-lg hidden">
+            <h2 class="text-3xl font-semibold mb-6">Playlist Information</h2>
+            <select id="playlist-resolution" class="p-3 rounded-lg bg-gray-700 border border-gray-600 text-gray-100 mb-6 text-lg w-full max-w-xs mx-auto block">
+                <option value="best">High 720p</option>
+                <option value="best">Medium 480p Quality</option>
+                <option value="worst">Low 360p Quality</option>
+            </select>
+            <div class="flex justify-center space-x-3 mb-6">
+                <button onclick="downloadPlaylist()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors text-lg">
+                    Download Selected
+                </button>
+                <button onclick="downloadPlaylist(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors text-lg">
+                    Download All
+                </button>
+            </div>
+            <div id="playlist-videos" class="flex flex-col items-center gap-4 mb-4"></div>
+        </div>
+        <p id="loading" class="mt-6 text-green-400 text-lg pulse hidden">Please wait, your request is being processed...</p>
+    </main>
+
+    <footer class="bg-gray-800 bg-opacity-90 py-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <p class="text-lg">© 2025 YouTube MP4 Downloader. All rights reserved.</p>
+            <ul class="flex justify-center space-x-6 mt-3">
+                <li><a href="#privacy" class="text-lg hover:text-blue-400 transition-colors">Privacy Policy</a></li>
+                <li><a href="#terms" class="text-lg hover:text-blue-400 transition-colors">Terms of Service</a></li>
+                <li><a href="#contact" class="text-lg hover:text-blue-400 transition-colors">Contact Us</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+        function fetchInfo() {
+            const form = document.getElementById('url-form');
+            const formData = new FormData(form);
+            const type = formData.get('type');
+            const url = formData.get('url');
+            if (type === 'video') {
+                fetch('/fetch_video_info', {
+                    method: 'POST',
+                    body: new URLSearchParams({ url })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('thumbnail').src = data.thumbnail;
+                    document.getElementById('title').innerText = data.title;
+                    document.getElementById('info').style.display = 'block';
+                    document.getElementById('info').classList.add('visible');
+                    document.getElementById('playlist-info').style.display = 'none';
+                    document.getElementById('playlist-info').classList.remove('visible');
+                })
+                .catch(error => alert('Error fetching video info: ' + error, { style: 'color: #f56565;' }));
+            } else {
+                fetch('/fetch_playlist_info', {
+                    method: 'POST',
+                    body: new URLSearchParams({ url })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const playlistVideos = document.getElementById('playlist-videos');
+                    playlistVideos.innerHTML = '';
+                    data.videos.forEach(video => {
+                        const videoDiv = document.createElement('div');
+                        videoDiv.className = 'text-center border border-gray-600 rounded-lg p-4 w-full max-w-md';
+                        videoDiv.innerHTML = `
+                            <input type="checkbox" value="${video.id}" class="mb-3 w-5 h-5">
+                            <img src="${video.thumbnail}" class="w-48 h-36 rounded-lg border border-gray-600 mb-3 mx-auto" alt="Thumbnail">
+                            <p class="text-base">${video.title}</p>
+                        `;
+                        playlistVideos.appendChild(videoDiv);
+                    });
+                    document.getElementById('playlist-info').style.display = 'block';
+                    document.getElementById('playlist-info').classList.add('visible');
+                    document.getElementById('info').style.display = 'none';
+                    document.getElementById('info').classList.remove('visible');
+                })
+                .catch(error => alert('Error fetching playlist info: ' + error, { style: 'color: #f56565;' }));
+            }
+        }
+
+        function downloadVideo() {
+            const url = document.querySelector('input[name="url"]').value;
+            const resolution = document.getElementById('resolution').value;
+            document.getElementById('loading').style.display = 'block';
+            fetch('/download_video', {
+                method: 'POST',
+                body: new URLSearchParams({ url, resolution })
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'video.mp4';
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.getElementById('loading').style.display = 'none';
+            })
+            .catch(error => {
+                alert('Error downloading video: ' + error, { style: 'color: #f56565;' });
+                document.getElementById('loading').style.display = 'none';
+            });
+        }
+
+        function downloadPlaylist(downloadAll = false) {
+            const url = document.querySelector('input[name="url"]').value;
+            const resolution = document.getElementById('playlist-resolution').value;
+            let videoIds = [];
+            if (downloadAll) {
+                videoIds = Array.from(document.querySelectorAll('#playlist-videos input[type="checkbox"]')).map(cb => cb.value);
+            } else {
+                videoIds = Array.from(document.querySelectorAll('#playlist-videos input[type="checkbox"]:checked')).map(cb => cb.value);
+            }
+            if (videoIds.length === 0) {
+                alert('Please select at least one video.', { style: 'color: #f56565;' });
+                return;
+            }
+            document.getElementById('loading').style.display = 'block';
+            fetch('/download_playlist', {
+                method: 'POST',
+                body: new URLSearchParams({ url, resolution, videoIds: videoIds.join(',') })
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'playlist.zip';
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.getElementById('loading').style.display = 'none';
+            })
+            .catch(error => {
+                alert('Error downloading playlist: ' + error, { style: 'color: #f56565;' });
+                document.getElementById('loading').style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html>
